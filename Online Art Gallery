@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(ArtGalleryApp());
+
+class ArtGalleryApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Online Art Gallery',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: GalleryPage(),
+    );
+  }
+}
+
+class Artwork {
+  final String title;
+  final String imageUrl;
+  final String artist;
+  final String description;
+
+  Artwork({
+    required this.title,
+    required this.imageUrl,
+    required this.artist,
+    required this.description,
+  });
+}
+
+class GalleryPage extends StatelessWidget {
+  final List<Artwork> artworks = [
+    Artwork(
+      title: 'Blooming Garden',
+      imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+      artist: 'John Smith',
+      description: 'A colorful landscape of a blooming garden in spring.',
+    ),
+    Artwork(
+      title: 'City Lights',
+      imageUrl: 'https://images.unsplash.com/photo-1494526585095-c4185f1d1a55?auto=format&fit=crop&w=800&q=80',
+      artist: 'Emma Johnson',
+      description: 'Night cityscape with bright lights and skyscrapers.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Online Art Gallery'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: GridView.builder(
+          itemCount: artworks.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2, 
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: 0.75,
+          ),
+          itemBuilder: (context, index) {
+            final artwork = artworks[index];
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => ArtworkDetailPage(artwork: artwork)),
+                );
+              },
+              child: Card(
+                elevation: 4,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Image.network(
+                        artwork.imageUrl,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Text(
+                        artwork.title,
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class ArtworkDetailPage extends StatelessWidget {
+  final Artwork artwork;
+
+  ArtworkDetailPage({required this.artwork});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(artwork.title),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Image.network(artwork.imageUrl),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                artwork.description,
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.person),
+              title: Text('Artist: ${artwork.artist}'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
